@@ -4,16 +4,19 @@ use std::sync::Arc;
 
 mod device;
 mod wipe;
+use wipe::*;
 mod cert;
 mod verify;
-mod routes; // routes/logs.rs
-mod settings;
+// src/routes/mod.rs
+pub mod logs;
+pub mod settings;
 use settings::{SettingsStore, get_settings, update_settings};
 mod support;
 use support::{SupportStore, submit_support, get_support_messages};
 mod analytics;
 use analytics::{get_daily_stats, get_device_types};
 
+use std::sync::Arc;
 
 use device::*;
 use wipe::*;
@@ -69,7 +72,7 @@ fn main() {
             // Analytics commands
              get_daily_stats,
         get_device_types,
-        
+
                 start_wipe_backend, // <- add this
 
         ])

@@ -1,5 +1,5 @@
 use serde::Serialize;
-use std::sync::{Arc, Mutex};
+use std::sync::Arc;
 use tauri::State;
 
 #[derive(Serialize, Clone)]
@@ -13,7 +13,7 @@ pub struct Notification {
 
 #[derive(Default)]
 pub struct NotificationStore {
-    pub items: Mutex<Vec<Notification>>,
+    pub notifications: Vec<String>,
 }
 
 #[tauri::command]

@@ -20,3 +20,12 @@ pub async fn start_wipe_backend(method: String, passes: u8) -> Result<Certificat
         json_path: "certs/demo_certificate.json".into(),
     })
 }
+#[tauri::command]
+pub fn start_wipe() -> String {
+    "Wipe started".into()
+}
+
+#[tauri::command]
+pub fn get_progress() -> u8 {
+    50
+}

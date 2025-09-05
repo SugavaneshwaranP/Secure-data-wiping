@@ -1,19 +1,18 @@
 use serde::Serialize;
 
-#[derive(Serialize)]
+#[derive(Serialize, Debug, Clone)]
 pub struct Device {
     pub name: String,
-    pub r#type: String,
-    pub capacity: u64,
+    pub r#type: String,      // "SSD" or "HDD"
+    pub capacity: u64,       // in GB
     pub serial: String,
     pub model: String,
-    pub health: String,
-    pub fw: Option<String>,
+    pub health: String,      // "Good", "Warning", etc.
+    pub fw: Option<String>,  // firmware version may be missing
 }
 
 #[tauri::command]
 pub fn list_devices() -> Result<Vec<Device>, String> {
-    // ⚡ TODO: Replace with real device scan logic (WMI, lsblk, etc.)
     Ok(vec![
         Device {
             name: "SSD 1".into(),
