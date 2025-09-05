@@ -1,26 +1,48 @@
 import { motion } from "framer-motion";
-import { BarChart, FileCheck, HardDrive, AlertTriangle, PlayCircle } from "lucide-react";
+import { HardDrive, FileCheck, AlertTriangle, BarChart3, PlayCircle } from "lucide-react";
 import { Link } from "react-router-dom";
 import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip, CartesianGrid } from "recharts";
-
-const stats = [
-  { title: "Total Wipes", value: 1243, icon: <HardDrive size={28} />, color: "bg-blue-500" },
-  { title: "Certificates Issued", value: 1180, icon: <FileCheck size={28} />, color: "bg-green-500" },
-  { title: "Failures", value: 12, icon: <AlertTriangle size={28} />, color: "bg-red-500" },
-  { title: "Pending Tasks", value: 51, icon: <BarChart size={28} />, color: "bg-yellow-500" },
-];
-
-const chartData = [
-  { day: "Mon", wipes: 20 },
-  { day: "Tue", wipes: 45 },
-  { day: "Wed", wipes: 30 },
-  { day: "Thu", wipes: 60 },
-  { day: "Fri", wipes: 75 },
-  { day: "Sat", wipes: 40 },
-  { day: "Sun", wipes: 50 },
-];
+import { useEffect, useState } from "react";
+import axios from "axios";
 
 export default function Overview() {
+  const [stats, setStats] = useState([]);
+  const [chartData, setChartData] = useState([]);
+  const [recentActivity, setRecentActivity] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  useEffect(() => {
+    const fetchDashboardData = async () => {
+      try {
+        const res = await axios.get("http://127.0.0.1:8080/api/dashboard"); // Update with your backend endpoint
+        setStats(res.data.stats);
+        setChartData(res.data.weeklyTrend);
+        setRecentActivity(res.data.recentActivity);
+        setError(null);
+      } catch (err) {
+        console.error(err);
+        setError("Failed to load dashboard data");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchDashboardData();
+    const interval = setInterval(fetchDashboardData, 10000); // refresh every 10s
+    return () => clearInterval(interval);
+  }, []);
+
+  const iconMap = {
+    "Total Wipes": <HardDrive size={28} />,
+    "Certificates Issued": <FileCheck size={28} />,
+    Failures: <AlertTriangle size={28} />,
+    "Pending Tasks": <BarChart3 size={28} />,
+  };
+
+  if (loading) return <div className="p-6 text-gray-500">Loading dashboard...</div>;
+  if (error) return <div className="p-6 text-red-500">{error}</div>;
+
   return (
     <div className="space-y-8">
       {/* Header */}
@@ -50,7 +72,7 @@ export default function Overview() {
             className="p-6 bg-white dark:bg-gray-800 rounded-2xl shadow hover:shadow-lg transition"
           >
             <div className="flex items-center gap-4">
-              <div className={`p-3 rounded-xl text-white ${stat.color}`}>{stat.icon}</div>
+              <div className={`p-3 rounded-xl text-white ${stat.color}`}>{iconMap[stat.title]}</div>
               <div>
                 <p className="text-gray-500 dark:text-gray-400 text-sm">{stat.title}</p>
                 <h2 className="text-2xl font-bold text-gray-900 dark:text-gray-100">{stat.value}</h2>
@@ -90,10 +112,11 @@ export default function Overview() {
       >
         <h2 className="text-lg font-semibold mb-4 text-gray-700 dark:text-gray-200">Recent Activity</h2>
         <ul className="space-y-3 text-sm text-gray-600 dark:text-gray-300">
-          <li>✅ Device *Dell-Latitude-5410* successfully wiped at 10:32 AM</li>
-          <li>📄 Certificate issued for *HP-EliteBook-840* at 09:58 AM</li>
-          <li>⚠️ Failed wipe attempt on *Samsung SSD* at 08:45 AM</li>
-          <li>✅ Device *ThinkPad T480* successfully wiped at 07:20 AM</li>
+          {recentActivity.map((act, idx) => (
+            <li key={idx}>
+              {act.status === "success" ? "✅" : act.status === "warning" ? "⚠️" : "❌"} {act.message} at {act.time}
+            </li>
+          ))}
         </ul>
       </motion.div>
     </div>

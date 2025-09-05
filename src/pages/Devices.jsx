@@ -1,13 +1,46 @@
+import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { Monitor, Smartphone, Laptop } from "lucide-react";
+import axios from "axios";
 
-const devices = [
-  { id: 1, type: "Laptop", name: "Dell Latitude 7420", status: "Pending", icon: <Laptop /> },
-  { id: 2, type: "Smartphone", name: "Samsung Galaxy S21", status: "Wiped", icon: <Smartphone /> },
-  { id: 3, type: "Desktop", name: "HP EliteDesk", status: "In Progress", icon: <Monitor /> },
-];
+const iconMap = {
+  Laptop: <Laptop size={48} className="text-blue-600" />,
+  Smartphone: <Smartphone size={48} className="text-green-500" />,
+  Desktop: <Monitor size={48} className="text-indigo-500" />,
+};
 
 export default function Devices() {
+  const [devices, setDevices] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    // Fetch devices from backend
+    const fetchDevices = async () => {
+      try {
+        const res = await axios.get("http://127.0.0.1:8080/api/devices"); // update with actual backend endpoint
+        setDevices(res.data);
+      } catch (err) {
+        console.error("Failed to fetch devices:", err);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchDevices();
+
+    // Optionally: Poll every 10s for live status updates
+    const interval = setInterval(fetchDevices, 10000);
+    return () => clearInterval(interval);
+  }, []);
+
+  if (loading) {
+    return (
+      <div className="p-6 text-gray-500 font-semibold">
+        Loading devices...
+      </div>
+    );
+  }
+
   return (
     <motion.div
       className="p-6"
@@ -20,9 +53,11 @@ export default function Devices() {
           <motion.div
             key={d.id}
             whileHover={{ scale: 1.05 }}
-            className="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-5 flex flex-col items-center text-center"
+            className="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-5 flex flex-col items-center text-center transition-colors"
           >
-            <div className="text-blue-600 mb-3 text-4xl">{d.icon}</div>
+            <div className="mb-3">
+              {iconMap[d.type] || <Monitor size={48} className="text-gray-400" />}
+            </div>
             <h2 className="text-xl font-semibold">{d.name}</h2>
             <p className="text-gray-500">{d.type}</p>
             <span
