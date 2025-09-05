@@ -65,7 +65,13 @@ fn main() {
         get_support_messages,
 
             get_settings,
-            update_settings
+            update_settings,
+            // Analytics commands
+             get_daily_stats,
+        get_device_types,
+        
+                start_wipe_backend, // <- add this
+
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

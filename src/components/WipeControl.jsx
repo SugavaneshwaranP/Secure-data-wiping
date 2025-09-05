@@ -1,18 +1,23 @@
 import React, { useState } from 'react';
 import toast from 'react-hot-toast';
+import { invoke } from '@tauri-apps/api/tauri';
 
-export default function WipeControl({ onStart }) {
-  const [method, setMethod] = useState('nust-purge'); // default
+export default function WipeControl({ onWipeComplete }) {
+  const [method, setMethod] = useState('purge'); // default
   const [passes, setPasses] = useState(1);
 
   const start = async () => {
-    // confirm modal
     const ok = confirm('Confirm: wipe all data on selected disk. This action is irreversible.');
     if (!ok) return;
+
     toast.loading('Starting wipe...');
     try {
-      await onStart({ method, passes });
+      // Call Tauri backend
+      const cert = await invoke('start_wipe_backend', { method, passes: Number(passes) });
       toast.success('Wipe finished — certificate generated.');
+
+      // Optionally send certificate to parent component
+      if (onWipeComplete) onWipeComplete(cert);
     } catch (e) {
       toast.error('Wipe failed: ' + (e?.message || 'unknown'));
     }
