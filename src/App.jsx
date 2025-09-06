@@ -2,6 +2,8 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Home from "./pages/Home";
 import Dashboard from "./pages/Dashboard";
 import './App.css';
+import './index.css';
+
 // Components for dashboard routes
 import DeviceCard from "./components/DeviceCard";
 import CertificatePanel from "./components/CertificatePanel";

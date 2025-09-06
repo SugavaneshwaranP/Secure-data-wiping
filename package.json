@@ -10,6 +10,7 @@
     "tauri": "tauri"
   },
   "dependencies": {
+    "@tailwindcss/vite": "^4.1.13",
     "@tauri-apps/api": "^2.8.0",
     "@tauri-apps/plugin-opener": "^2.5.0",
     "axios": "^1.11.0",
@@ -20,14 +21,11 @@
     "react-hot-toast": "^2.6.0",
     "react-router-dom": "^6.14.1",
     "recharts": "^2.7.2",
+    "tailwindcss": "^4.1.13",
     "tauri": "^0.15.0"
   },
   "devDependencies": {
-    "@tailwindcss/postcss": "^4.1.13",
     "@vitejs/plugin-react": "^4.7.0",
-    "autoprefixer": "^10.4.21",
-    "postcss": "^8.5.6",
-    "tailwindcss": "^4.1.13",
-    "vite": "^4.4.9"
+    "vite": "^7.1.4"
   }
 }
