@@ -17,12 +17,15 @@ import Overview from "./pages/Overview";
 import Devices from "./pages/Devices";
 function App() {
   return (
+
+    
     <BrowserRouter>
       <Routes>
         {/* Landing page */}
         <Route path="/" element={<Home />} />
 
         {/* Dashboard wrapper */}
+         
         <Route path="/dashboard" element={<Dashboard />}>
           {/* Nested routes inside Dashboard */}
           <Route index element={<Overview />} />

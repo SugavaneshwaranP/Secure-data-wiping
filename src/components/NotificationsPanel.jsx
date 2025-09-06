@@ -1,8 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Bell, CheckCircle, AlertCircle, Trash2, Info } from "lucide-react";
-import { invoke } from "@tauri-apps/api/tauri";
-
+import { invoke } from "@tauri-apps/api/core";
 const notificationTypes = {
   success: {
     icon: <CheckCircle className="text-green-500" size={20} />,

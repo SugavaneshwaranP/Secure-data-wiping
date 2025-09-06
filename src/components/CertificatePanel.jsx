@@ -1,8 +1,11 @@
 import React, { useState } from "react";
-import { invoke } from "@tauri-apps/api"; 
+import { invoke } from "@tauri-apps/api/core";
 import { CheckCircle, FileText, ShieldCheck } from "lucide-react";
 
 export default function CertificatePanel({ cert }) {
+  // Your component code...
+
+
   const [verificationStatus, setVerificationStatus] = useState(null);
   const [loading, setLoading] = useState(false);
 
