@@ -1,42 +1,37 @@
-use serde::Serialize;
-use std::sync::Arc;
-use tauri::State;
+// src/notifications.rs
+use actix_web::{get, post, web, HttpResponse, Responder};
+use serde::{Serialize, Deserialize};
+use std::sync::Mutex;
 
-#[derive(Serialize, Clone)]
+#[derive(Serialize, Deserialize, Clone)]
 pub struct Notification {
     pub id: u64,
-    pub r#type: String,
+    pub r#type: String,   // success, warning, error
     pub title: String,
     pub message: String,
     pub time: String,
 }
 
-#[derive(Default)]
-pub struct NotificationStore {
-    pub notifications: Vec<String>,
+pub struct AppState {
+    pub notifications: Mutex<Vec<Notification>>,
 }
 
-#[tauri::command]
-pub fn get_notifications(store: State<Arc<NotificationStore>>) -> Result<Vec<Notification>, String> {
-    let notifications = store.items.lock().unwrap();
-    Ok(notifications.clone())
+#[get("/api/notifications")]
+async fn get_notifications(data: web::Data<AppState>) -> impl Responder {
+    let notifications = data.notifications.lock().unwrap();
+    HttpResponse::Ok().json(&*notifications)
 }
 
-#[tauri::command]
-pub fn push_notification(
-    store: State<Arc<NotificationStore>>,
-    r#type: String,
-    title: String,
-    message: String,
-) -> Result<(), String> {
-    let mut notifications = store.items.lock().unwrap();
-    let notification = Notification {
-        id: chrono::Utc::now().timestamp_millis() as u64,
-        r#type,
-        title,
-        message,
-        time: chrono::Utc::now().format("%H:%M:%S").to_string(),
-    };
-    notifications.insert(0, notification);
-    Ok(())
+#[post("/api/notifications")]
+async fn push_notification(
+    data: web::Data<AppState>,
+    new: web::Json<Notification>,
+) -> impl Responder {
+    let mut notifications = data.notifications.lock().unwrap();
+    notifications.insert(0, new.into_inner());
+    HttpResponse::Ok().json("Notification added")
+}
+
+pub fn config(cfg: &mut web::ServiceConfig) {
+    cfg.service(get_notifications).service(push_notification);
 }

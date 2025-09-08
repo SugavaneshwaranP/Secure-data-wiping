@@ -1,16 +1,32 @@
-use tauri::command;
+use serde::{Serialize, Deserialize};
+use std::sync::Mutex;
+use tauri::State;
 
-#[command]
-pub fn get_settings() -> String {
-    "user-settings".into()
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+pub struct Settings {
+    pub dark_mode: bool,
+    pub auto_certificate: bool,
 }
 
-#[command]
-pub fn update_settings() -> bool {
-    true
+#[derive(Default)]
+pub struct SettingsStore {
+    pub current: Mutex<Settings>,
 }
 
-#[command]
+#[tauri::command]
+pub fn fetch_settings(state: State<SettingsStore>) -> Result<Settings, String> {
+    let settings = state.current.lock().unwrap();
+    Ok(settings.clone())
+}
+
+#[tauri::command]
+pub fn save_settings(new_settings: Settings, state: State<SettingsStore>) -> Result<(), String> {
+    let mut settings = state.current.lock().unwrap();
+    *settings = new_settings;
+    Ok(())
+}
+
+#[tauri::command]
 pub fn open_transparency_log() -> bool {
     true
 }

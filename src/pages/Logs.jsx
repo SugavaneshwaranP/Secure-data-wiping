@@ -12,7 +12,7 @@ export default function Logs() {
 
     const fetchLogs = async () => {
       try {
-        const res = await axios.get("http://127.0.0.1:8080/api/logs"); // Update backend endpoint
+        const res = await axios.get("http://127.0.0.1:8080/api/logs"); 
         setLogs(res.data);
         setError(null);
       } catch (err) {
@@ -24,7 +24,7 @@ export default function Logs() {
     };
 
     fetchLogs();
-    interval = setInterval(fetchLogs, 5000); // Poll every 5 seconds
+    interval = setInterval(fetchLogs, 5000); // poll every 5s
 
     return () => clearInterval(interval);
   }, []);
@@ -45,11 +45,26 @@ export default function Logs() {
             <motion.div
               key={log.id}
               whileHover={{ scale: 1.02 }}
-              className="bg-gray-100 dark:bg-gray-700 rounded-lg shadow p-4 flex justify-between items-center"
+              className="bg-white dark:bg-gray-800 rounded-lg shadow p-4 flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2"
             >
-              <span className="font-medium">{log.action}</span>
-              <span className="text-gray-500">{log.device}</span>
-              <span className="text-sm text-gray-400">{log.time}</span>
+              <div>
+                <p className="font-semibold text-gray-900 dark:text-white">{log.device}</p>
+                <p className="text-sm text-gray-600 dark:text-gray-300">{log.details}</p>
+              </div>
+              <div className="flex items-center gap-4">
+                <span
+                  className={`px-3 py-1 rounded-full text-sm font-medium ${
+                    log.status === "Completed"
+                      ? "bg-green-100 text-green-600"
+                      : log.status === "In Progress"
+                      ? "bg-yellow-100 text-yellow-600"
+                      : "bg-red-100 text-red-600"
+                  }`}
+                >
+                  {log.status}
+                </span>
+                <span className="text-sm text-gray-500">{log.time}</span>
+              </div>
             </motion.div>
           ))}
         </div>

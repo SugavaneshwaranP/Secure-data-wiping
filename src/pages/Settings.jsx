@@ -1,21 +1,21 @@
 import { motion } from "framer-motion";
 import { useEffect, useState } from "react";
-import axios from "axios";
+import { invoke } from "@tauri-apps/api/tauri";
 import toast from "react-hot-toast";
 
 export default function Settings() {
   const [settings, setSettings] = useState({
-    darkMode: false,
-    autoCertificate: true,
+    dark_mode: false,
+    auto_certificate: true,
   });
   const [loading, setLoading] = useState(true);
 
-  // Fetch user settings from backend
+  // Fetch settings from backend
   useEffect(() => {
     const fetchSettings = async () => {
       try {
-        const res = await axios.get("http://127.0.0.1:8080/api/settings"); // Replace with your backend endpoint
-        setSettings(res.data);
+        const res = await invoke("get_settings");
+        setSettings(res);
       } catch (err) {
         console.error(err);
         toast.error("Failed to load settings");
@@ -26,12 +26,12 @@ export default function Settings() {
     fetchSettings();
   }, []);
 
-  // Update a setting
+  // Toggle a setting
   const handleToggle = async (key) => {
     const newSettings = { ...settings, [key]: !settings[key] };
     setSettings(newSettings);
     try {
-      await axios.post("http://127.0.0.1:8080/api/settings", newSettings);
+      await invoke("update_settings", { newSettings });
       toast.success("Settings updated");
     } catch (err) {
       console.error(err);
@@ -45,26 +45,22 @@ export default function Settings() {
     <motion.div className="p-6" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
       <h1 className="text-3xl font-bold mb-6">Settings</h1>
       <div className="space-y-4">
-        <label
-          className="flex items-center justify-between bg-white dark:bg-gray-800 p-4 rounded-lg shadow cursor-pointer"
-        >
+        <label className="flex items-center justify-between bg-white dark:bg-gray-800 p-4 rounded-lg shadow cursor-pointer">
           Dark Mode
           <input
             type="checkbox"
-            checked={settings.darkMode}
-            onChange={() => handleToggle("darkMode")}
+            checked={settings.dark_mode}
+            onChange={() => handleToggle("dark_mode")}
             className="toggle-checkbox"
           />
         </label>
 
-        <label
-          className="flex items-center justify-between bg-white dark:bg-gray-800 p-4 rounded-lg shadow cursor-pointer"
-        >
+        <label className="flex items-center justify-between bg-white dark:bg-gray-800 p-4 rounded-lg shadow cursor-pointer">
           Auto-generate Certificates
           <input
             type="checkbox"
-            checked={settings.autoCertificate}
-            onChange={() => handleToggle("autoCertificate")}
+            checked={settings.auto_certificate}
+            onChange={() => handleToggle("auto_certificate")}
             className="toggle-checkbox"
           />
         </label>

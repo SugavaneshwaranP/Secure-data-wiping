@@ -6,12 +6,11 @@ use std::sync::Mutex;
 pub struct Log {
     pub id: u64,
     pub device: String,
-    pub status: String,
+    pub status: String,  // "Completed", "In Progress", "Failed"
     pub time: String,
     pub details: String,
 }
 
-// Shared app state
 pub struct AppState {
     pub logs: Mutex<Vec<Log>>,
 }
@@ -25,11 +24,27 @@ async fn get_logs(data: web::Data<AppState>) -> impl Responder {
 #[post("/api/logs")]
 async fn add_log(data: web::Data<AppState>, new_log: web::Json<Log>) -> impl Responder {
     let mut logs = data.logs.lock().unwrap();
-    logs.insert(0, new_log.into_inner()); // prepend new log
+    logs.insert(0, new_log.into_inner()); // newest first
     HttpResponse::Ok().json("Log added")
 }
 
-// Export routes
 pub fn config(cfg: &mut web::ServiceConfig) {
     cfg.service(get_logs).service(add_log);
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

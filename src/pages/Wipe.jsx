@@ -1,12 +1,13 @@
 import { motion } from "framer-motion";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import toast from "react-hot-toast";
-import axios from "axios";
+import { invoke } from "@tauri-apps/api/tauri";
 
 export default function Wipe() {
   const [method, setMethod] = useState("clear");
   const [passes, setPasses] = useState(1);
   const [loading, setLoading] = useState(false);
+  const [progress, setProgress] = useState(0);
 
   const handleWipe = async () => {
     const confirmed = confirm(
@@ -16,25 +17,38 @@ export default function Wipe() {
 
     toast.loading("Wipe started...");
     setLoading(true);
+    setProgress(0);
 
     try {
-      const payload = { method, passes };
-      // Replace with your backend API endpoint
-      const res = await axios.post("http://127.0.0.1:8080/api/wipe", payload);
-
+      const success = await invoke("start_wipe", { method, passes: Number(passes) });
       toast.dismiss();
-      if (res.data.success) {
-        toast.success("Device wiped securely! Certificate generated.");
+
+      if (success) {
+        toast.success("Wipe operation running...");
+        pollProgress();
       } else {
-        toast.error("Wipe failed: " + (res.data.message || "Unknown error"));
+        toast.error("Another wipe is already in progress.");
+        setLoading(false);
       }
     } catch (err) {
       console.error(err);
       toast.dismiss();
       toast.error("Wipe failed: " + (err?.message || "Unknown error"));
-    } finally {
       setLoading(false);
     }
+  };
+
+  const pollProgress = () => {
+    const interval = setInterval(async () => {
+      const prog = await invoke("get_progress");
+      setProgress(prog);
+
+      if (prog >= 100) {
+        clearInterval(interval);
+        setLoading(false);
+        toast.success("Device wiped securely! Certificate generated.");
+      }
+    }, 500);
   };
 
   return (
@@ -79,8 +93,17 @@ export default function Wipe() {
           disabled={loading}
           className="px-6 py-3 bg-red-600 text-white rounded-xl shadow-lg hover:bg-red-700 disabled:opacity-50"
         >
-          {loading ? "Wiping..." : "Start Wipe"}
+          {loading ? `Wiping... (${progress}%)` : "Start Wipe"}
         </motion.button>
+
+        {loading && (
+          <div className="w-full bg-gray-200 rounded-full h-3 mt-4">
+            <div
+              className="bg-red-600 h-3 rounded-full"
+              style={{ width: `${progress}%` }}
+            ></div>
+          </div>
+        )}
 
         <div className="text-xs text-gray-500">
           Recommended: For SSDs use firmware sanitize (Purge). For HDDs, 3-pass overwrite.

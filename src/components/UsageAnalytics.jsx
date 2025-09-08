@@ -1,6 +1,5 @@
 import { invoke } from "@tauri-apps/api/core";
 import React, { useState, useEffect } from "react";
-// ... other imports
 
 export default function UsageAnalytics() {
   const [range, setRange] = useState("weekly");
@@ -8,7 +7,6 @@ export default function UsageAnalytics() {
   const [deviceTypes, setDeviceTypes] = useState([]);
   const [insight, setInsight] = useState("");
 
-  // Fetch analytics from backend
   useEffect(() => {
     const fetchData = async () => {
       const daily = await invoke("get_daily_stats", { range });
@@ -19,7 +17,6 @@ export default function UsageAnalytics() {
     fetchData();
   }, [range]);
 
-  // AI insights simulation (keep your original logic)
   useEffect(() => {
     const insights = [
       "💡 Peak device wipes happen on Fridays. Consider scheduling automation.",
@@ -35,5 +32,17 @@ export default function UsageAnalytics() {
     return () => clearInterval(interval);
   }, []);
 
-  // ... render charts using dailyData and deviceTypes instead of mocks
-}
+  return (
+    <div className="p-6">
+      <h1 className="text-2xl font-bold mb-4">Usage Analytics</h1>
+      <p className="mb-4">{insight}</p>
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        {dailyData.map((d) => (
+          <div key={d.day} className="p-4 bg-gray-100 rounded-lg shadow">
+            <p className="font-semibold">{d.day}</p>
+            <p>Devices Wiped: {d.wipes}</p>
+            <p>Active Devices: {d.devices}</p>
+          </div>
+        ))}
+        {deviceTypes.map((d) => (
+          <div key={d.name} className="p-4 bg

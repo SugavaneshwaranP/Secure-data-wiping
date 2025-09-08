@@ -1,3 +1,4 @@
+// src/components/Notifications.jsx
 import { motion } from "framer-motion";
 import { useEffect, useState } from "react";
 import axios from "axios";
@@ -12,7 +13,7 @@ export default function Notifications() {
 
     const fetchNotifications = async () => {
       try {
-        const res = await axios.get("http://127.0.0.1:8080/api/notifications"); // Update backend endpoint
+        const res = await axios.get("http://127.0.0.1:8080/api/notifications");
         setNotifications(res.data);
         setError(null);
       } catch (err) {
@@ -24,7 +25,7 @@ export default function Notifications() {
     };
 
     fetchNotifications();
-    interval = setInterval(fetchNotifications, 5000); // Poll every 5 seconds
+    interval = setInterval(fetchNotifications, 5000); // poll every 5 sec
 
     return () => clearInterval(interval);
   }, []);
@@ -53,7 +54,9 @@ export default function Notifications() {
                   : "bg-red-100 text-red-700"
               }`}
             >
-              {n.message}
+              <div className="font-semibold">{n.title}</div>
+              <div>{n.message}</div>
+              <div className="text-sm text-gray-500">{n.time}</div>
             </motion.div>
           ))}
         </div>

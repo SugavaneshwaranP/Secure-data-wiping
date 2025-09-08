@@ -26,6 +26,14 @@ fn greet(name: &str) -> String {
 fn main() {
     tauri::Builder::default()
         .plugin(init())
+        .manage(settings::SettingsStore {
+            current: std::sync::Mutex::new(settings::Settings {
+                dark_mode: false,
+                auto_certificate: true,
+            }),
+        })
+                .manage(wipe::AppState::new()) // ✅ now accessible
+        .manage(cert::CertificateStore::default())
         .invoke_handler(tauri::generate_handler![
             greet,
             // Devices
@@ -36,10 +44,9 @@ fn main() {
             // Certificate
             generate_certificate,
             verify_certificate,
-            fetch_certificate,
-            // Settings
-            get_settings,
-            update_settings,
+            get_certificates,               // Settings
+            fetch_settings,
+            save_settings,
             open_transparency_log
         ])
         .run(tauri::generate_context!())

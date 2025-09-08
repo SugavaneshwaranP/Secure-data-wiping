@@ -1,16 +1,16 @@
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { Download, FileCheck } from "lucide-react";
+import { invoke } from "@tauri-apps/api/tauri";
 
 export default function Certificates() {
   const [certificates, setCertificates] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  // Fetch certificates from backend
+  // Fetch certificates from Tauri backend
   const fetchCertificates = async () => {
     try {
-      const res = await fetch("http://127.0.0.1:8080/api/certificates");
-      const data = await res.json();
+      const data = await invoke("get_certificates"); // call Rust command
       setCertificates(data);
     } catch (err) {
       console.error("Failed to fetch certificates:", err);
@@ -24,7 +24,14 @@ export default function Certificates() {
   }, []);
 
   const handleDownload = (cert) => {
-    window.open(cert.pdf_path || cert.json_path, "_blank");
+    // In real app, you might use fs APIs or show save dialog
+    if (cert.pdf_path) {
+      window.open(cert.pdf_path, "_blank");
+    } else if (cert.json_path) {
+      window.open(cert.json_path, "_blank");
+    } else {
+      alert("No file path available for this certificate.");
+    }
   };
 
   if (loading)
@@ -45,10 +52,11 @@ export default function Certificates() {
         <FileCheck className="text-blue-500" /> Wipe Certificates
       </h1>
 
-      <div className="rounded-2xl overflow-hidden shadow-2xl border border-white/20 
+      <div
+        className="rounded-2xl overflow-hidden shadow-2xl border border-white/20 
         bg-gradient-to-br from-white/80 to-white/40 dark:from-gray-900/80 dark:to-gray-800/60 
-        backdrop-blur-xl">
-        
+        backdrop-blur-xl"
+      >
         {certificates.length > 0 ? (
           <div className="overflow-x-auto max-h-[65vh]">
             <table className="w-full text-left text-sm text-gray-700 dark:text-gray-300">
@@ -73,7 +81,7 @@ export default function Certificates() {
                         : "bg-white/20 dark:bg-gray-700/30"
                     } hover:bg-blue-50/60 dark:hover:bg-blue-900/30`}
                   >
-                    <td className="p-4 font-medium">{c.device.model || c.device}</td>
+                    <td className="p-4 font-medium">{c.device?.model || c.device}</td>
                     <td className="p-4">{new Date(c.timestamp).toLocaleDateString()}</td>
                     <td className="p-4">{c.format || "PDF / JSON"}</td>
                     <td className="p-4 text-center">
