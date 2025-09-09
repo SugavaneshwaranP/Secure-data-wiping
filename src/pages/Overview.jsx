@@ -3,7 +3,7 @@ import { HardDrive, FileCheck, AlertTriangle, BarChart3, PlayCircle } from "luci
 import { Link } from "react-router-dom";
 import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip, CartesianGrid } from "recharts";
 import { useEffect, useState } from "react";
-import axios from "axios";
+import { invoke } from "@tauri-apps/api/core";
 
 export default function Overview() {
   const [stats, setStats] = useState([]);
@@ -12,22 +12,22 @@ export default function Overview() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  useEffect(() => {
-    const fetchDashboardData = async () => {
-      try {
-        const res = await axios.get("http://127.0.0.1:8080/api/dashboard"); // Update with your backend endpoint
-        setStats(res.data.stats);
-        setChartData(res.data.weeklyTrend);
-        setRecentActivity(res.data.recentActivity);
-        setError(null);
-      } catch (err) {
-        console.error(err);
-        setError("Failed to load dashboard data");
-      } finally {
-        setLoading(false);
-      }
-    };
+  const fetchDashboardData = async () => {
+    try {
+      const res = await invoke("get_dashboard_data"); // Rust command
+      setStats(res.stats);
+      setChartData(res.weeklyTrend);
+      setRecentActivity(res.recentActivity);
+      setError(null);
+    } catch (err) {
+      console.error("Failed to fetch dashboard data:", err);
+      setError("Failed to load dashboard data");
+    } finally {
+      setLoading(false);
+    }
+  };
 
+  useEffect(() => {
     fetchDashboardData();
     const interval = setInterval(fetchDashboardData, 10000); // refresh every 10s
     return () => clearInterval(interval);

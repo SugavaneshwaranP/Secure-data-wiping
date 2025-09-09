@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { Monitor, Smartphone, Laptop } from "lucide-react";
-import { invoke } from "@tauri-apps/api/tauri";
+// Correct Tauri import
+import { invoke } from "@tauri-apps/api/core";
 
 const iconMap = {
   Laptop: <Laptop size={48} className="text-blue-600" />,
@@ -15,7 +16,7 @@ export default function Devices() {
 
   const fetchDevices = async () => {
     try {
-      const data = await invoke("list_devices"); // Call Rust command
+      const data = await invoke("list_devices"); // Rust command
       setDevices(data);
     } catch (err) {
       console.error("Failed to fetch devices:", err);

@@ -17,6 +17,7 @@ use devices::*;
 use wipe::*;
 use cert::*;
 use settings::*;
+use logs::*; 
 
 #[tauri::command]
 fn greet(name: &str) -> String {
@@ -26,28 +27,43 @@ fn greet(name: &str) -> String {
 fn main() {
     tauri::Builder::default()
         .plugin(init())
+        // Shared state for settings, wipe progress, certificates
         .manage(settings::SettingsStore {
             current: std::sync::Mutex::new(settings::Settings {
                 dark_mode: false,
                 auto_certificate: true,
             }),
         })
-                .manage(wipe::AppState::new()) // ✅ now accessible
+        .manage(wipe::AppState::new())
         .manage(cert::CertificateStore::default())
+        // Add any state for logs or devices if needed
+        .manage(devices::DeviceStore::default()) 
+        .manage(logs::LogsStore::default())
         .invoke_handler(tauri::generate_handler![
+            // General
             greet,
+
             // Devices
             list_devices,
+
             // Wipe
             start_wipe,
             get_progress,
-            // Certificate
+
+            // Certificates
             generate_certificate,
             verify_certificate,
-            get_certificates,               // Settings
+            get_certificates,
+
+            // Settings
             fetch_settings,
             save_settings,
-            open_transparency_log
+            open_transparency_log,
+
+            // Logs
+            get_logs,          // for Analytics & ProgressLog
+            get_dashboard_data, // for Overview
+            get_notifications   // for Notifications.jsx
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

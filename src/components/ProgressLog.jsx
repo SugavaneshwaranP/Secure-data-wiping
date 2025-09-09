@@ -1,7 +1,7 @@
-// src/components/ProgressLog.jsx
 import React, { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { CheckCircle, XCircle, Clock, Search } from "lucide-react";
+import { invoke } from "@tauri-apps/api/core";
 
 const statusColors = {
   Completed: "text-green-600 bg-green-100",
@@ -14,21 +14,19 @@ export default function ProgressLog() {
   const [filter, setFilter] = useState("All");
   const [search, setSearch] = useState("");
 
-  // Fetch logs from Rust backend
-  useEffect(() => {
-    const fetchLogs = async () => {
-      try {
-        const res = await fetch("http://localhost:8080/api/logs");
-        const data = await res.json();
-        setLogs(data);
-      } catch (err) {
-        console.error("Error fetching logs:", err);
-      }
-    };
+  // Fetch logs from Rust backend via Tauri
+  const fetchLogs = async () => {
+    try {
+      const data = await invoke("get_logs"); // Replace HTTP fetch
+      setLogs(data);
+    } catch (err) {
+      console.error("Error fetching logs:", err);
+    }
+  };
 
+  useEffect(() => {
     fetchLogs();
     const interval = setInterval(fetchLogs, 5000); // poll every 5s
-
     return () => clearInterval(interval);
   }, []);
 
