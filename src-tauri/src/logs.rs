@@ -1,4 +1,3 @@
-// src/logs.rs
 use tauri::command;
 use serde::Serialize;
 use std::sync::Mutex;
@@ -12,13 +11,30 @@ pub struct LogEntry {
     pub time: String,
 }
 
-#[derive(Default)]
+// ✅ Define LogsStore so it exists
 pub struct LogsStore {
     pub entries: Mutex<Vec<LogEntry>>,
 }
 
+impl LogsStore {
+    pub fn new() -> Self {
+        LogsStore {
+            entries: Mutex::new(Vec::new()),
+        }
+    }
+
+    pub fn get_entries(&self) -> Vec<LogEntry> {
+        self.entries.lock().unwrap().clone()
+    }
+
+    pub fn add_entry(&self, entry: LogEntry) {
+        self.entries.lock().unwrap().push(entry);
+    }
+}
+
 #[command]
-pub fn get_logs() -> Vec<LogEntry> {
+pub fn get_logs(state: tauri::State<LogsStore>) -> Vec<LogEntry> {
+    // For now just return dummy logs
     vec![
         LogEntry {
             id: 1,
@@ -40,52 +56,6 @@ pub fn get_logs() -> Vec<LogEntry> {
             status: "Failed".into(),
             details: "Wipe failed due to error".into(),
             time: "10:35 AM".into(),
-        },
-    ]
-}
-
-// Dummy dashboard data
-#[derive(Serialize)]
-pub struct DashboardData {
-    pub total_devices: u32,
-    pub wiped: u32,
-    pub pending: u32,
-    pub failed: u32,
-}
-
-#[command]
-pub fn get_dashboard_data() -> DashboardData {
-    DashboardData {
-        total_devices: 50,
-        wiped: 30,
-        pending: 15,
-        failed: 5,
-    }
-}
-
-// Dummy notifications
-#[derive(Serialize)]
-pub struct Notification {
-    pub id: u32,
-    pub message: String,
-    pub time: String,
-    pub read: bool,
-}
-
-#[command]
-pub fn get_notifications() -> Vec<Notification> {
-    vec![
-        Notification {
-            id: 1,
-            message: "Device A wiped successfully".into(),
-            time: "10:30 AM".into(),
-            read: false,
-        },
-        Notification {
-            id: 2,
-            message: "Device B wipe started".into(),
-            time: "10:32 AM".into(),
-            read: false,
         },
     ]
 }

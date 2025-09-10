@@ -8,8 +8,8 @@ mod logs;
 mod settings;
 mod cert;
 mod wipe;
+mod dashboard; // ✅ add this
 
-use tauri::Manager;
 use tauri_plugin_opener::init;
 
 // Commands
@@ -18,6 +18,8 @@ use wipe::*;
 use cert::*;
 use settings::*;
 use logs::*; 
+use dashboard::get_dashboard_data;
+
 
 #[tauri::command]
 fn greet(name: &str) -> String {
@@ -36,9 +38,9 @@ fn main() {
         })
         .manage(wipe::AppState::new())
         .manage(cert::CertificateStore::default())
-        // Add any state for logs or devices if needed
-        .manage(devices::DeviceStore::default()) 
-        .manage(logs::LogsStore::default())
+        // ✅ Fixed: use new() instead of default()
+        .manage(devices::DeviceStore::new()) 
+        .manage(logs::LogsStore::new())
         .invoke_handler(tauri::generate_handler![
             // General
             greet,
@@ -50,6 +52,8 @@ fn main() {
             start_wipe,
             get_progress,
 
+
+
             // Certificates
             generate_certificate,
             verify_certificate,
@@ -59,12 +63,11 @@ fn main() {
             fetch_settings,
             save_settings,
             open_transparency_log,
-
+            // Dashboard
+            get_dashboard_data, // for Dashboard
             // Logs
             get_logs,          // for Analytics & ProgressLog
-            get_dashboard_data, // for Overview
-            get_notifications   // for Notifications.jsx
-        ])
+       ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
 }

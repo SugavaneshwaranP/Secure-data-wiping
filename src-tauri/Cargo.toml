@@ -17,6 +17,8 @@ tauri-build = { version = "2.0.0-rc.13", features = [] }
 [dependencies]
 # Tauri v2 main crate
 tauri = { version = "2.8.5", features = [] }
+sysinfo = "0.30"
+
 
 # Tauri plugin
 tauri-plugin-opener = "2.5.0"
@@ -33,8 +35,16 @@ actix-web = "4.11.0"
 chrono = { version = "0.4", features = ["serde"] }
 uuid = { version = "1.18.1", features = ["v4"] }
 futures = "0.3.31"
-tokio = "1.47.1"
+tokio = { version = "1.47.1", features = ["full"] }
 anyhow = "1.0.99"
 ring = "0.17.14"
 base64 = "0.22.1"
 qrcode = "0.14.1"
+nix = "0.30.1"
+libc = "0.2.175"
+windows = "0.62.0"
+openssl = { version = "0.10.73", features = ["vendored"] }
+sha2 = "0.10.9"
+printpdf = "0.8.2"
+rayon = "1.11.0"
+clap = { version = "4.5.47", features = ["derive"] }

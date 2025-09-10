@@ -15,12 +15,19 @@ import {
   Moon,
   User,
 } from "lucide-react";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 
 export default function Dashboard() {
   const [isOpen, setIsOpen] = useState(true);
-  const [darkMode, setDarkMode] = useState(false);
+  const [darkMode, setDarkMode] = useState(
+    () => localStorage.getItem("theme") === "dark"
+  );
   const [showProfile, setShowProfile] = useState(false);
+
+  useEffect(() => {
+    document.documentElement.classList.toggle("dark", darkMode);
+    localStorage.setItem("theme", darkMode ? "dark" : "light");
+  }, [darkMode]);
 
   const menuItems = [
     { name: "Overview", path: "/dashboard", icon: <LayoutDashboard size={20} /> },
@@ -57,6 +64,7 @@ export default function Dashboard() {
             <button
               onClick={() => setIsOpen(!isOpen)}
               className="p-2 rounded-lg hover:bg-gray-200/40 dark:hover:bg-gray-700/40"
+              aria-label="Toggle Sidebar"
             >
               <Menu />
             </button>
@@ -77,7 +85,7 @@ export default function Dashboard() {
           <nav className="flex-1 p-4 space-y-2 overflow-y-auto">
             {menuItems.map((item) => (
               <NavLink
-                key={item.name}
+                key={item.path}
                 to={item.path}
                 end
                 className={({ isActive }) =>
@@ -106,8 +114,13 @@ export default function Dashboard() {
             <button
               onClick={() => setDarkMode(!darkMode)}
               className="p-2 rounded-full bg-gray-100 dark:bg-gray-700 shadow-md hover:scale-110 transition"
+              aria-label="Toggle Dark Mode"
             >
-              {darkMode ? <Sun size={18} className="text-yellow-400" /> : <Moon size={18} className="text-blue-500" />}
+              {darkMode ? (
+                <Sun size={18} className="text-yellow-400" />
+              ) : (
+                <Moon size={18} className="text-blue-500" />
+              )}
             </button>
           </div>
         </motion.aside>
