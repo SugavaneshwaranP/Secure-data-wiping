@@ -1,32 +1,15 @@
-use serde::{Serialize, Deserialize};
-use std::sync::Mutex;
 use tauri::State;
+use rusqlite::Connection;
+use crate::db::{get_settings as db_get_settings, update_settings as db_update_settings, AppSettings};
 
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
-pub struct Settings {
-    pub dark_mode: bool,
-    pub auto_certificate: bool,
-}
-
-#[derive(Default)]
-pub struct SettingsStore {
-    pub current: Mutex<Settings>,
+#[tauri::command]
+pub fn get_settings(db: State<std::sync::Arc<std::sync::Mutex<Connection>>>) -> Result<AppSettings, String> {
+    let conn = db.lock().unwrap();
+    db_get_settings(&conn).map_err(|e| e.to_string())
 }
 
 #[tauri::command]
-pub fn fetch_settings(state: State<SettingsStore>) -> Result<Settings, String> {
-    let settings = state.current.lock().unwrap();
-    Ok(settings.clone())
-}
-
-#[tauri::command]
-pub fn save_settings(new_settings: Settings, state: State<SettingsStore>) -> Result<(), String> {
-    let mut settings = state.current.lock().unwrap();
-    *settings = new_settings;
-    Ok(())
-}
-
-#[tauri::command]
-pub fn open_transparency_log() -> bool {
-    true
+pub fn update_settings(settings: AppSettings, db: State<std::sync::Arc<std::sync::Mutex<Connection>>>) -> Result<(), String> {
+    let conn = db.lock().unwrap();
+    db_update_settings(&conn, &settings).map_err(|e| e.to_string())
 }

@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
-import { Monitor, Smartphone, Laptop } from "lucide-react";
-// Correct Tauri import
+import { Monitor, Smartphone, Laptop, PlusCircle } from "lucide-react";
 import { invoke } from "@tauri-apps/api/core";
 
 const iconMap = {
@@ -16,7 +15,7 @@ export default function Devices() {
 
   const fetchDevices = async () => {
     try {
-      const data = await invoke("list_devices"); // Rust command
+      const data = await invoke("list_devices");
       setDevices(data);
     } catch (err) {
       console.error("Failed to fetch devices:", err);
@@ -25,20 +24,28 @@ export default function Devices() {
     }
   };
 
+  const addTestDevice = async () => {
+    await invoke("add_device", {
+      name: "New Test Laptop",
+      dtype: "Laptop",
+      status: "In Progress",
+    });
+    fetchDevices();
+  };
+
+  const markAsWiped = async (id) => {
+    await invoke("update_device_status", { id, status: "Wiped" });
+    fetchDevices();
+  };
+
   useEffect(() => {
     fetchDevices();
-
-    // Poll every 10s for live updates
     const interval = setInterval(fetchDevices, 10000);
     return () => clearInterval(interval);
   }, []);
 
   if (loading) {
-    return (
-      <div className="p-6 text-gray-500 font-semibold">
-        Loading devices...
-      </div>
-    );
+    return <div className="p-6 text-gray-500 font-semibold">Loading devices...</div>;
   }
 
   return (
@@ -47,7 +54,16 @@ export default function Devices() {
       initial={{ opacity: 0, y: 15 }}
       animate={{ opacity: 1, y: 0 }}
     >
-      <h1 className="text-3xl font-bold mb-6">Connected Devices</h1>
+      <div className="flex items-center justify-between mb-6">
+        <h1 className="text-3xl font-bold">Connected Devices</h1>
+        <button
+          onClick={addTestDevice}
+          className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg shadow hover:bg-blue-700"
+        >
+          <PlusCircle size={18} /> Add Test Device
+        </button>
+      </div>
+
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         {devices.map((d) => (
           <motion.div
@@ -71,6 +87,36 @@ export default function Devices() {
             >
               {d.status}
             </span>
+
+            {d.status !== "Wiped" && (
+              <button
+                onClick={() => markAsWiped(d.id)}
+                className="mt-4 px-3 py-1 bg-green-600 text-white rounded-md hover:bg-green-700"
+              >
+                Mark as Wiped
+              </button>
+            )}
+
+
+            <button
+  onClick={async () => {
+    try {
+      const result = await invoke("wipe_device", { deviceId: d.id });
+      alert(result);
+      fetchDevices(); // refresh list
+    } catch (err) {
+      console.error("Wipe failed:", err);
+      alert("Failed to wipe device.");
+    }
+  }}
+  className="mt-4 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700"
+>
+  One-Click Wipe
+</button>
+
+
+
+
           </motion.div>
         ))}
       </div>

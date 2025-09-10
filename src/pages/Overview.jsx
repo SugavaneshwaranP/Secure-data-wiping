@@ -3,7 +3,7 @@ import { HardDrive, FileCheck, AlertTriangle, BarChart3, PlayCircle, Disc } from
 import { Link } from "react-router-dom";
 import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip, CartesianGrid } from "recharts";
 import { useEffect, useState } from "react";
-import { invoke } from "@tauri-apps/api";
+import { invoke } from "@tauri-apps/api/core";
 
 export default function Overview() {
   const [stats, setStats] = useState([]);

@@ -1,70 +1,96 @@
-import { motion } from "framer-motion";
+
 import { useEffect, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
-import toast from "react-hot-toast";
+
+const wipeMethods = [
+  "NIST 3-pass",
+  "NIST 1-pass",
+  "DoD 5220.22-M",
+  "Random Overwrite",
+];
 
 export default function Settings() {
-  const [settings, setSettings] = useState({
-    dark_mode: false,
-    auto_certificate: true,
-  });
-  const [loading, setLoading] = useState(true);
+  const [theme, setTheme] = useState("light");
+  const [wipeMethod, setWipeMethod] = useState(wipeMethods[0]);
+  const [logRetention, setLogRetention] = useState(30);
+  const [saving, setSaving] = useState(false);
+  const [saved, setSaved] = useState(false);
 
-  // Fetch settings from backend
   useEffect(() => {
-    const fetchSettings = async () => {
-      try {
-        const res = await invoke("get_settings");
-        setSettings(res);
-      } catch (err) {
-        console.error(err);
-        toast.error("Failed to load settings");
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchSettings();
+    invoke("get_settings").then((s) => {
+      setTheme(s.theme || "light");
+      setWipeMethod(s.wipe_method_default || wipeMethods[0]);
+      setLogRetention(s.log_retention_days || 30);
+    });
   }, []);
 
-  // Toggle a setting
-  const handleToggle = async (key) => {
-    const newSettings = { ...settings, [key]: !settings[key] };
-    setSettings(newSettings);
-    try {
-      await invoke("update_settings", { newSettings });
-      toast.success("Settings updated");
-    } catch (err) {
-      console.error(err);
-      toast.error("Failed to save settings");
-    }
+  const save = async () => {
+    setSaving(true);
+    await invoke("update_settings", {
+      settings: {
+        theme,
+        wipe_method_default: wipeMethod,
+        log_retention_days: Number(logRetention),
+      },
+    });
+    setSaving(false);
+    setSaved(true);
+    setTimeout(() => setSaved(false), 1500);
   };
 
-  if (loading) return <div className="p-6 text-gray-500">Loading settings...</div>;
-
   return (
-    <motion.div className="p-6" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-      <h1 className="text-3xl font-bold mb-6">Settings</h1>
-      <div className="space-y-4">
-        <label className="flex items-center justify-between bg-white dark:bg-gray-800 p-4 rounded-lg shadow cursor-pointer">
-          Dark Mode
+    <div className="max-w-xl mx-auto p-8 bg-white dark:bg-gray-900 rounded-xl shadow space-y-8">
+      <h2 className="text-2xl font-bold mb-4">App Settings</h2>
+      <div className="space-y-6">
+        <div>
+          <label className="block font-medium mb-2">Theme</label>
+          <div className="flex gap-4">
+            <button
+              className={`px-4 py-2 rounded border ${theme === "light" ? "bg-blue-600 text-white" : "bg-gray-100"}`}
+              onClick={() => setTheme("light")}
+            >
+              Light
+            </button>
+            <button
+              className={`px-4 py-2 rounded border ${theme === "dark" ? "bg-blue-600 text-white" : "bg-gray-100"}`}
+              onClick={() => setTheme("dark")}
+            >
+              Dark
+            </button>
+          </div>
+        </div>
+        <div>
+          <label className="block font-medium mb-2">Default Wipe Method</label>
+          <select
+            className="w-full p-2 border rounded"
+            value={wipeMethod}
+            onChange={(e) => setWipeMethod(e.target.value)}
+          >
+            {wipeMethods.map((m) => (
+              <option key={m} value={m}>{m}</option>
+            ))}
+          </select>
+        </div>
+        <div>
+          <label className="block font-medium mb-2">Log Retention (days)</label>
           <input
-            type="checkbox"
-            checked={settings.dark_mode}
-            onChange={() => handleToggle("dark_mode")}
-            className="toggle-checkbox"
+            type="number"
+            min={1}
+            max={365}
+            className="w-32 p-2 border rounded"
+            value={logRetention}
+            onChange={(e) => setLogRetention(e.target.value)}
           />
-        </label>
-
-        <label className="flex items-center justify-between bg-white dark:bg-gray-800 p-4 rounded-lg shadow cursor-pointer">
-          Auto-generate Certificates
-          <input
-            type="checkbox"
-            checked={settings.auto_certificate}
-            onChange={() => handleToggle("auto_certificate")}
-            className="toggle-checkbox"
-          />
-        </label>
+        </div>
       </div>
-    </motion.div>
+      <button
+        className="mt-6 px-6 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 disabled:opacity-50"
+        onClick={save}
+        disabled={saving}
+      >
+        {saving ? "Saving..." : "Save Settings"}
+      </button>
+      {saved && <div className="text-green-600 mt-2">Settings saved!</div>}
+    </div>
   );
 }

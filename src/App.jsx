@@ -5,10 +5,9 @@ import './App.css';
 import './index.css';
 
 // Components for dashboard routes
-import DeviceCard from "./components/DeviceCard";
-import CertificatePanel from "./components/CertificatePanel";
-import ProgressLog from "./components/ProgressLog";
-import WipeControl from "./components/WipeControl";
+import Logs from "./pages/Logs";
+import Wipe from "./pages/Wipe";
+import Certificates from "./pages/Certificates";
 
 // Extra advanced pages
 import Analytics from "./pages/Analytics";
@@ -32,9 +31,9 @@ function App() {
           {/* Nested routes inside Dashboard */}
           <Route index element={<Overview />} />
           <Route path="devices" element={<Devices />} />
-          <Route path="certificates" element={<CertificatePanel />} />
-          <Route path="logs" element={<ProgressLog />} />
-          <Route path="wipe" element={<WipeControl />} />
+          <Route path="logs" element={<Logs />} />
+          <Route path="wipe" element={<Wipe />} />
+          <Route path="certificates" element={<Certificates />} />
           <Route path="analytics" element={<Analytics />} />
           <Route path="notifications" element={<Notifications />} />
           <Route path="settings" element={<Settings />} />

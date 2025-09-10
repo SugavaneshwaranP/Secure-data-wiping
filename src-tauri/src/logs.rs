@@ -32,30 +32,4 @@ impl LogsStore {
     }
 }
 
-#[command]
-pub fn get_logs(state: tauri::State<LogsStore>) -> Vec<LogEntry> {
-    // For now just return dummy logs
-    vec![
-        LogEntry {
-            id: 1,
-            device: "Device A".into(),
-            status: "Completed".into(),
-            details: "Wipe completed successfully".into(),
-            time: "10:30 AM".into(),
-        },
-        LogEntry {
-            id: 2,
-            device: "Device B".into(),
-            status: "In Progress".into(),
-            details: "Wiping in progress".into(),
-            time: "10:32 AM".into(),
-        },
-        LogEntry {
-            id: 3,
-            device: "Device C".into(),
-            status: "Failed".into(),
-            details: "Wipe failed due to error".into(),
-            time: "10:35 AM".into(),
-        },
-    ]
-}
+

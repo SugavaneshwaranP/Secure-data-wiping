@@ -19,6 +19,8 @@ tauri-build = { version = "2.0.0-rc.13", features = [] }
 tauri = { version = "2.8.5", features = [] }
 sysinfo = "0.30"
 
+# Database
+rusqlite = { version = "0.32", features = ["bundled"] }
 
 # Tauri plugin
 tauri-plugin-opener = "2.5.0"
@@ -26,6 +28,9 @@ tauri-plugin-opener = "2.5.0"
 # Serialization
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
+# Cargo.toml
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls"] }
+
 
 
 # Web framework
@@ -48,3 +53,4 @@ sha2 = "0.10.9"
 printpdf = "0.8.2"
 rayon = "1.11.0"
 clap = { version = "4.5.47", features = ["derive"] }
+rand = "0.8"
