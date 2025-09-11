@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import axios from "axios";
+import { invoke } from "@tauri-apps/api/core";
 import { motion } from "framer-motion";
 import { HardDrive, CheckCircle2, Loader2, XCircle } from "lucide-react";
 
@@ -11,8 +11,8 @@ export default function Home() {
   useEffect(() => {
     const fetchDevice = async () => {
       try {
-        const res = await axios.get("http://127.0.0.1:8080/api/devices/latest");
-        setDevice(res.data);
+        const devices = await invoke("list_devices");
+        setDevice(Array.isArray(devices) && devices.length > 0 ? devices[devices.length - 1] : null);
       } catch (err) {
         console.error("Failed to fetch device:", err);
       } finally {

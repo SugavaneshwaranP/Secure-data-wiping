@@ -1,9 +1,27 @@
-
-use printpdf::*;
-use std::io::Cursor;
-use base64::{engine::general_purpose, Engine as _};
+use std::sync::{Arc, Mutex};
+use tauri::State;
+use rusqlite::Connection;
 use sha2::{Sha256, Digest};
 
+#[tauri::command]
+pub fn get_certificates(db: State<Arc<Mutex<Connection>>>) -> Result<Vec<(i32, String, String, String, String)>, String> {
+    let conn = db.lock().unwrap();
+    let mut stmt = conn.prepare("SELECT id, cert_id, device_id, status, issued_at FROM certificates").map_err(|e| e.to_string())?;
+    let cert_iter = stmt.query_map([], |row| {
+        Ok((
+            row.get(0)?,
+            row.get(1)?,
+            row.get(2)?,
+            row.get(3)?,
+            row.get(4)?
+        ))
+    }).map_err(|e| e.to_string())?;
+    let mut results = Vec::new();
+    for r in cert_iter {
+        results.push(r.map_err(|e| e.to_string())?);
+    }
+    Ok(results)
+}
 #[derive(serde::Deserialize)]
 pub struct CertRequest {
     pub device_name: String,
@@ -18,12 +36,11 @@ pub struct CertResponse {
     pub path: Option<String>,
 }
 
-use rusqlite::Connection;
 
 #[tauri::command]
 pub fn generate_certificate(
     req: CertRequest,
-    db: State<std::sync::Arc<Mutex<Connection>>>,
+    db: State<Arc<Mutex<Connection>>>,
 ) -> Result<CertResponse, String> {
     // Prepare PDF
     // NOTE: The following is a placeholder for PDF generation. Update with correct printpdf API for your version.
@@ -49,7 +66,7 @@ pub fn generate_certificate(
 #[tauri::command]
 pub fn verify_certificate(
     cert_hash: String,
-    db: State<std::sync::Arc<Mutex<Connection>>>,
+    db: State<Arc<Mutex<Connection>>>,
 ) -> Result<bool, String> {
     let conn = db.lock().unwrap();
     let mut stmt = match conn.prepare("SELECT COUNT(*) FROM certificate_hashes WHERE cert_hash = ?1") {
@@ -59,30 +76,6 @@ pub fn verify_certificate(
     let count: i64 = stmt.query_row(rusqlite::params![cert_hash], |row| row.get(0)).unwrap_or(0);
     Ok(count > 0)
 }
-use chrono::{DateTime, Utc};
-use serde::{Serialize, Deserialize};
-use std::sync::Mutex;
-use tauri::State;
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct Device {
-    pub model: String,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct Certificate {
-    pub id: usize,
-    pub device: Device,
-    pub timestamp: DateTime<Utc>,
-    pub format: String,
-    pub pdf_path: Option<String>,
-    pub json_path: Option<String>,
-    pub valid: bool,
-}
-
-#[derive(Default)]
-pub struct CertificateStore {
-    pub certificates: Mutex<Vec<Certificate>>,
-}
 
 

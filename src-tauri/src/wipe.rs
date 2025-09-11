@@ -53,7 +53,7 @@ pub struct WipeStatus {
 #[command]
 pub fn start_wipe(
     state: tauri::State<AppState>,
-    db: tauri::State<std::sync::Arc<Mutex<Connection>>>,
+    db: tauri::State<Arc<Mutex<Connection>>>,
     device_path: String,
     method: String,
     confirm_raw: Option<bool>,

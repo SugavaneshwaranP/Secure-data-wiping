@@ -27,14 +27,13 @@ export default function Devices() {
   const addTestDevice = async () => {
     await invoke("add_device", {
       name: "New Test Laptop",
-      dtype: "Laptop",
-      status: "In Progress",
+      deviceType: "Laptop"
     });
     fetchDevices();
   };
 
   const markAsWiped = async (id) => {
-    await invoke("update_device_status", { id, status: "Wiped" });
+  await invoke("update_device_status", { device_id: id, status: "Wiped" });
     fetchDevices();
   };
 
@@ -101,7 +100,12 @@ export default function Devices() {
             <button
   onClick={async () => {
     try {
-      const result = await invoke("wipe_device", { deviceId: d.id });
+      // Ensure device_id is an integer for the backend and use correct key
+      let device_id = d.id;
+      if (typeof device_id === "string") {
+        device_id = parseInt(device_id, 10);
+      }
+      const result = await invoke("wipe_device", { device_id });
       alert(result);
       fetchDevices(); // refresh list
     } catch (err) {

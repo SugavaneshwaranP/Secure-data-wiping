@@ -1,6 +1,26 @@
-use tauri::command;
+#[tauri::command]
+pub fn get_notifications(db: State<Arc<Mutex<Connection>>>) -> Result<Vec<LogEntry>, String> {
+    let conn = db.lock().unwrap();
+    let logs = crate::db::get_logs(&conn).map_err(|e| e.to_string())?;
+    let notifications = logs.into_iter().map(|(id, device, status, time, details)| LogEntry {
+        id: id as u32,
+        device,
+        status,
+        time,
+        details,
+    }).collect();
+    Ok(notifications)
+}
+use rusqlite::Connection;
+use tauri::State;
+use std::sync::{Arc, Mutex};
+
+#[tauri::command]
+pub fn get_logs(db: State<Arc<Mutex<Connection>>>) -> Result<Vec<(i32, String, String, String, String)>, String> {
+    let conn = db.lock().unwrap();
+    crate::db::get_logs(&conn).map_err(|e| e.to_string())
+}
 use serde::Serialize;
-use std::sync::Mutex;
 
 #[derive(Serialize, Clone)]
 pub struct LogEntry {

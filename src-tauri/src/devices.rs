@@ -1,7 +1,8 @@
 use tauri::command;
 use serde::Serialize;
 use rusqlite::{params, Connection};
-use std::sync::Mutex;
+use std::sync::{Arc, Mutex};
+use tauri::State;
 use sysinfo::{Disks, System};
 use chrono::Utc;
 use crate::db::{init_db, add_log};
@@ -59,7 +60,7 @@ fn get_status_for_device(conn: &Connection, device_id: &str) -> String {
 }
 
 #[command]
-pub fn list_devices(db: tauri::State<Mutex<Connection>>) -> Vec<Device> {
+pub fn list_devices(db: State<Arc<Mutex<Connection>>>) -> Vec<Device> {
     let sys = System::new_all();
     let disks = Disks::new_with_refreshed_list();
 
@@ -87,7 +88,7 @@ pub fn list_devices(db: tauri::State<Mutex<Connection>>) -> Vec<Device> {
 }
 
 #[command]
-pub fn add_device(db: tauri::State<Mutex<Connection>>, name: String, device_type: String) -> Result<String, String> {
+pub fn add_device(db: State<Arc<Mutex<Connection>>>, name: String, device_type: String) -> Result<String, String> {
     let conn = db.lock().unwrap();
 
     conn.execute(
@@ -100,7 +101,7 @@ pub fn add_device(db: tauri::State<Mutex<Connection>>, name: String, device_type
 }
 
 #[command]
-pub fn update_device_status(db: tauri::State<Mutex<Connection>>, device_id: String, status: String) -> Result<String, String> {
+pub fn update_device_status(db: State<Arc<Mutex<Connection>>>, device_id: String, status: String) -> Result<String, String> {
     let conn = db.lock().unwrap();
 
     conn.execute(
@@ -113,7 +114,7 @@ pub fn update_device_status(db: tauri::State<Mutex<Connection>>, device_id: Stri
 }
 
 #[command]
-pub fn wipe_device(db: tauri::State<Mutex<Connection>>, device_id: i32) -> Result<String, String> {
+pub fn wipe_device(db: tauri::State<Arc<Mutex<Connection>>>, device_id: i32) -> Result<String, String> {
     let conn = db.lock().unwrap();
 
     // Fetch device

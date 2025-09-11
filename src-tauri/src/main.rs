@@ -11,21 +11,21 @@ mod settings;
 use std::sync::{Arc, Mutex};
 use rusqlite::Connection;
 use tauri::{Manager, AppHandle};
+use crate::cert::get_certificates;
+use crate::logs::get_logs;
+use crate::logs::get_notifications;
 use dashboard::get_dashboard_data;
 use devices::{list_devices, add_device, update_device_status, wipe_device};
 use wipe::{start_wipe, get_progress, AppState};
 use logs::LogsStore;
-use cert::{generate_certificate, verify_certificate, CertificateStore};
+use cert::{generate_certificate, verify_certificate};
 use settings::{get_settings, update_settings};
 
-struct DbState {
-    conn: Arc<Mutex<Connection>>,
-}
 
 #[tauri::command]
 fn start_wipe_background(
     app: tauri::AppHandle,
-    state: tauri::State<'_, DbState>,
+    db: tauri::State<'_, Arc<Mutex<Connection>>>,
     device_id: i32,
     device_path: String,
     method: Option<String>,
@@ -41,7 +41,7 @@ fn start_wipe_background(
     }
     // spawn background task
     let app2 = app.clone();
-    let conn_arc = state.conn.clone();
+    let conn_arc = db.inner().clone();
     tauri::async_runtime::spawn(async move {
         if let Err(e) = wipe_engine::start_wipe_background(app2, conn_arc, device_id, device_path, method, dry_run).await {
             eprintln!("wipe task error: {:?}", e);
@@ -54,18 +54,15 @@ fn start_wipe_background(
 // in main() when building tauri:
 fn main() {
     let conn = db::init_db().expect("db init");
-    let db_state = DbState {
-        conn: Arc::new(Mutex::new(conn)),
-    };
-
+    let db_conn_arc = Arc::new(Mutex::new(conn));
     tauri::Builder::default()
-        .manage(db_state)
+        .manage(db_conn_arc)
         .manage(AppState::new())
         .manage(LogsStore::new())
-        .manage(CertificateStore::default())
     // .manage(SettingsStore::default())
         .invoke_handler(tauri::generate_handler![
             get_dashboard_data,
+            get_certificates,
             list_devices,
             add_device,
             update_device_status,
@@ -76,6 +73,8 @@ fn main() {
             verify_certificate,    // new command: cross-check cert hash
             get_settings,
             update_settings,
+            get_logs,
+            get_notifications,
             devices::list_storage_devices
         ])
         .run(tauri::generate_context!())

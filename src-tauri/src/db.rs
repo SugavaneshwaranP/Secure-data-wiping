@@ -43,6 +43,11 @@ pub fn init_db() -> Result<Connection> {
 
     let conn = Connection::open(path)?;
 
+    // Create settings table
+    conn.execute(
+        "CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL)",
+        [],
+    )?;
     // Create devices table
     conn.execute(
         "CREATE TABLE IF NOT EXISTS devices (

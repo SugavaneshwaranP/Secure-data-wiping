@@ -1,7 +1,7 @@
 // src/components/Notifications.jsx
 import { motion } from "framer-motion";
 import { useEffect, useState } from "react";
-import axios from "axios";
+import { invoke } from "@tauri-apps/api/core";
 
 export default function Notifications() {
   const [notifications, setNotifications] = useState([]);
@@ -13,9 +13,8 @@ export default function Notifications() {
 
     const fetchNotifications = async () => {
       try {
-        const res = await axios.get("http://127.0.0.1:8080/api/notifications");
-        setNotifications(res.data);
-        setError(null);
+  const notifications = await invoke("get_notifications");
+  setNotifications(notifications);
       } catch (err) {
         setError("Failed to fetch notifications");
         console.error(err);
